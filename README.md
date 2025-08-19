@@ -1,50 +1,105 @@
-# Welcome to your Expo app 👋
+# 🛍️ AI Product Advisor App
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+## 📖 Introduction
 
-## Get started
+This project is a **React Native (Expo)** application that helps users find relevant products from a catalog by entering natural language queries.
 
-1. Install dependencies
+For example:
+- “I need a door lock”
+- “Looking for something to help with neck pain”
 
-   ```bash
-   npm install
-   ```
+The app searches through the provided product catalog (`skus.json`), finds the best matches, and displays recommendations with short explanations.  
+If no products are found, the app gracefully falls back to suggesting popular items so the user always sees results.
 
-2. Start the app
+---
 
-   ```bash
-   npx expo start
-   ```
+## 🏗️ Architecture
 
-In the output, you'll find options to open the app in a
+The app is structured around three core parts:
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+1. **Input Layer** → User enters a query in a text field.  
+2. **Matching Engine** → The query is split into keywords and compared against product metadata (name, description, category). Products are scored and sorted.  
+3. **Output Layer** → Results are displayed as reusable product cards with reasons. If no match is found, fallback recommendations are shown.
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+**Data Flow:**  
+`User Query ➝ Matching Engine ➝ Recommendations State ➝ Product Cards in UI`
 
-## Get a fresh project
+---
 
-When you're ready, run:
+## 🎯 Approach
 
-```bash
-npm run reset-project
+- **Keyword Scoring System**  
+  Each product gets a score based on how many query words appear in its name/description/category.  
+
+- **Always Return Something**  
+  - If matches are found → show all of them.  
+  - If no matches → show 3 fallback products with a message:  
+    > No products found for your query. Showing popular items instead.  
+
+- **Reusable Components**  
+  All product displays are handled by a `ProductCard` component, keeping UI consistent and maintainable.  
+
+- **Extensibility**  
+  Current logic is local and efficient. Future work could extend it with **Generative AI** for semantic matching or explanations.
+
+---
+
+## 📂 File Structure
+
+```text
+/my-ai-advisor-app
+│-- /src
+│   │-- /components
+│   │   └── ProductCard.js     # Reusable UI component
+│   │
+│   │-- AdvisorScreen.js       # Main screen: query input + results
+│   │-- catalog.js             # Imports product catalog
+│
+│-- App.js                     # Root component
+│-- skus.json                  # Provided product catalog
+│-- README.md                  # Documentation
+│-- package.json                # Dependencies
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+---
 
-## Learn more
+## 🚀 How It Works
 
-To learn more about developing your project with Expo, look at the following resources:
+1. User types a query.  
+2. App runs `findMatchingProducts(query)` which:  
+   - Scores products by keyword matches.  
+   - Returns all relevant matches (not capped at 3).  
+   - Falls back to 3 “popular” products if none match.  
+3. Results are displayed as product cards, each showing:  
+   - **Product name**  
+   - **Brand**  
+   - **Category**  
+   - **Price**  
+   - **Description**  
+   - **Reason**  
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+---
 
-## Join the community
+## ✅ Example Queries
 
-Join our community of developers creating universal apps.
+- **Query:** `"door lock"`  
+  **Results:** Door Lock SE, Glass Door Lock (BLT), Cabinet Lock, Padlock  
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- **Query:** `"massage"`  
+  **Results:** Neck Massager, Massage Gun, Head Massager  
+
+- **Query:** `"xyz123"`  
+  **Results:**  
+  > No products found for your query. Showing popular items instead.  
+
+---
+
+## 🌟 Future Improvements
+
+- **Semantic Search** using embeddings (e.g., “shoulder ache” → “neck massager”)  
+- **AI Reasoning** (Gemini/OpenAI) for natural language explanations  
+- **Popularity Ranking** based on sales/usage data  
+- **Category Filters** to refine results  
+
+---
+
